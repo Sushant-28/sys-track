@@ -1,0 +1,37 @@
+@page "/dashboard"
+
+@using EmployeeActivityTracker.Admin.Services
+@inject AdminService AdminService
+
+<h3>Admin Dashboard</h3>
+
+<div>
+    <h4>System Activity Overview</h4>
+    <p>Total Logins: @totalLogins</p>
+    <p>Total Logouts: @totalLogouts</p>
+    <p>Total Idle Time: @totalIdleTime minutes</p>
+    <p>Total Screen Locks: @totalScreenLocks</p>
+    <p>Total Employees: @totalEmployees</p>
+</div>
+
+@code {
+    private int totalLogins;
+    private int totalLogouts;
+    private int totalIdleTime;
+    private int totalScreenLocks;
+    private int totalEmployees;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadDashboardData();
+    }
+
+    private async Task LoadDashboardData()
+    {
+        totalLogins = await AdminService.GetTotalLoginsAsync();
+        totalLogouts = await AdminService.GetTotalLogoutsAsync();
+        totalIdleTime = await AdminService.GetTotalIdleTimeAsync();
+        totalScreenLocks = await AdminService.GetTotalScreenLocksAsync();
+        totalEmployees = await AdminService.GetTotalEmployeesAsync();
+    }
+}

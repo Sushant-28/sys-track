@@ -1,0 +1,56 @@
+@page "/employees/edit/{id:int}"
+
+@inject NavigationManager Navigation
+@inject HttpClient Http
+
+<h3>Edit Employee</h3>
+
+@if (employee == null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <EditForm Model="employee" OnValidSubmit="HandleValidSubmit">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="form-group">
+            <label for="name">Name:</label>
+            <InputText id="name" class="form-control" @bind-Value="employee.Name" />
+            <ValidationMessage For="@(() => employee.Name)" />
+        </div>
+
+        <div class="form-group">
+            <label for="role">Role:</label>
+            <InputText id="role" class="form-control" @bind-Value="employee.Role" />
+            <ValidationMessage For="@(() => employee.Role)" />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save</button>
+        <button type="button" class="btn btn-secondary" @onclick="Cancel">Cancel</button>
+    </EditForm>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private EmployeeDto employee;
+
+    protected override async Task OnInitializedAsync()
+    {
+        employee = await Http.GetFromJsonAsync<EmployeeDto>($"api/employees/{Id}");
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        await Http.PutAsJsonAsync($"api/employees/{Id}", employee);
+        Navigation.NavigateTo("/employees");
+    }
+
+    private void Cancel()
+    {
+        Navigation.NavigateTo("/employees");
+    }
+}

@@ -1,0 +1,32 @@
+public class ActivityTrackerException : Exception
+{
+    public ActivityTrackerException() { }
+
+    public ActivityTrackerException(string message) : base(message) { }
+
+    public ActivityTrackerException(string message, Exception inner) : base(message, inner) { }
+}
+
+public class UserNotFoundException : ActivityTrackerException
+{
+    public UserNotFoundException(string username) 
+        : base($"User '{username}' not found.") { }
+}
+
+public class InvalidCredentialsException : ActivityTrackerException
+{
+    public InvalidCredentialsException() 
+        : base("Invalid username or password.") { }
+}
+
+public class ActivityNotFoundException : ActivityTrackerException
+{
+    public ActivityNotFoundException(int activityId) 
+        : base($"Activity with ID '{activityId}' not found.") { }
+}
+
+public class EmployeeAlreadyExistsException : ActivityTrackerException
+{
+    public EmployeeAlreadyExistsException(string employeeName) 
+        : base($"Employee '{employeeName}' already exists.") { }
+}

@@ -1,0 +1,67 @@
+@page "/employees"
+
+@using EmployeeActivityTracker.Admin.Services
+@inject AdminService AdminService
+
+<h3>Employee List</h3>
+
+@if (employees == null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Role</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var employee in employees)
+            {
+                <tr>
+                    <td>@employee.Id</td>
+                    <td>@employee.Name</td>
+                    <td>@employee.Role</td>
+                    <td>
+                        <button class="btn btn-primary" @onclick="() => EditEmployee(employee.Id)">Edit</button>
+                        <button class="btn btn-danger" @onclick="() => DeleteEmployee(employee.Id)">Delete</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<button class="btn btn-success" @onclick="CreateEmployee">Create New Employee</button>
+
+@code {
+    private List<EmployeeDto> employees;
+
+    protected override async Task OnInitializedAsync()
+    {
+        employees = await AdminService.GetEmployeesAsync();
+    }
+
+    private void EditEmployee(int id)
+    {
+        // Navigate to the edit page for the selected employee
+        NavigationManager.NavigateTo($"/employees/edit/{id}");
+    }
+
+    private async Task DeleteEmployee(int id)
+    {
+        await AdminService.DeleteEmployeeAsync(id);
+        employees = await AdminService.GetEmployeesAsync();
+    }
+
+    private void CreateEmployee()
+    {
+        // Navigate to the create employee page
+        NavigationManager.NavigateTo("/employees/create");
+    }
+}
